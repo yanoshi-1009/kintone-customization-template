@@ -20,6 +20,7 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit && tsc -p scripts --noEmit",
     "build:prod": "pnpm run typecheck && node ./scripts/esbuild/build.ts --mode=production",
     "build:dev": "pnpm run typecheck && node ./scripts/esbuild/build.ts --mode=development"
@@ -38,7 +39,9 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
+    "happy-dom": "21.0.4",
     "prettier": "3.10.2",
-    "typescript": "npm:@typescript/typescript6@6.0.2"
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "5.1.2"
   }
 }
