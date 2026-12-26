@@ -138,6 +138,21 @@ pnpm build:prod
 
 - Runs `pnpm typecheck` (type checks both `src/` and `scripts/`) before building
 - Outputs minified, bundled files to the `dist` directory (no source maps)
+- Writes the list of bundled files to `.build/metafile.json`
+
+#### Releasing to kintone
+
+Tag the commit you are going to apply to kintone:
+
+```bash
+git tag release-2026-01-31
+git push origin release-2026-01-31
+```
+
+`.github/workflows/release.yml` then lints, tests and builds it, and saves these files to a GitHub Release:
+
+- `dist.zip` — the files to upload to kintone. Use these instead of a local build, because a local `node_modules` can differ from the lockfile
+- `pnpm-lock.yaml` and `metafile.json` — a record of the package versions and which of them are bundled, used to check whether a vulnerability affects the version running in kintone
 
 #### Lint & Format
 
@@ -166,8 +181,8 @@ pnpm test
 #### When a vulnerability affects your customization
 
 1. Update the package. For an indirect dependency, run `pnpm audit --fix=update`; if that does not resolve it, force a safe version with `overrides` in `pnpm-workspace.yaml`
-2. Run `pnpm lint`, `pnpm test` and `pnpm build:prod`
-3. Upload the new `dist` files to kintone. Updating the repository alone does not change the code running in kintone
+2. Run `pnpm lint`, `pnpm test` and `pnpm build:prod`, then merge the change
+3. Push a new `release-*` tag and upload the files in its `dist.zip` to kintone. Updating the repository alone does not change the code running in kintone
 
 #### When a malicious package version was installed
 
@@ -217,6 +232,7 @@ src/
     kintone-ui.d.ts     # Types for kintone's dialog, notification and loading APIs, missing from @kintone/dts-gen
   utils/                # Pure utility functions (e.g. dayjs wrappers) (.gitkeep keeps the empty dir tracked)
 dist/                   # Build output
+.build/                 # Bundle contents of the production build (generated)
 scripts/
   init.ts               # Initialization script
   tsconfig.json         # Type check config for scripts/
@@ -383,6 +399,21 @@ pnpm build:prod
 
 - ビルド前に `pnpm typecheck`（`src/` と `scripts/` の両方の型チェック）を実行
 - ソースマップなし・minify 済みのファイルを `dist` ディレクトリへ出力
+- バンドルに含まれるファイルの一覧を `.build/metafile.json` へ出力
+
+#### kintone に適用する版の作成
+
+kintone に適用するコミットにタグを付けます：
+
+```bash
+git tag release-2026-01-31
+git push origin release-2026-01-31
+```
+
+`.github/workflows/release.yml` がリント・テスト・ビルドを実行し、次のファイルを GitHub の Release に保存します。
+
+- `dist.zip` — kintone にアップロードするファイル。手元の `node_modules` は lockfile と異なることがあるため、手元のビルドではなくこちらを使います
+- `pnpm-lock.yaml` と `metafile.json` — パッケージのバージョンと、バンドルに含まれるものの記録。kintone で動いている版に脆弱性が影響するかを調べるときに使います
 
 #### リント & フォーマット
 
@@ -411,8 +442,8 @@ pnpm test
 #### カスタマイズに影響する脆弱性が見つかった場合
 
 1. パッケージを更新します。間接の依存は `pnpm audit --fix=update` を実行し、解決しなければ `pnpm-workspace.yaml` の `overrides` で安全なバージョンを強制します
-2. `pnpm lint`、`pnpm test`、`pnpm build:prod` を実行します
-3. 新しい `dist` のファイルを kintone にアップロードします。リポジトリを更新しただけでは、kintone で動くコードは変わりません
+2. `pnpm lint`、`pnpm test`、`pnpm build:prod` を実行し、変更をマージします
+3. 新しい `release-*` タグを push し、Release の `dist.zip` に入っているファイルを kintone にアップロードします。リポジトリを更新しただけでは、kintone で動くコードは変わりません
 
 #### 悪意あるバージョンのパッケージをインストールした場合
 
@@ -462,6 +493,7 @@ src/
     kintone-ui.d.ts     # @kintone/dts-gen にない、ダイアログ・通知・ローディング API の型定義
   utils/                # 純粋なユーティリティ関数（dayjs ラッパー等）（.gitkeep で空ディレクトリを git 管理下に維持）
 dist/                   # ビルド出力先
+.build/                 # 本番ビルドのバンドル内容（生成物）
 scripts/
   init.ts               # 初期化スクリプト
   tsconfig.json         # scripts/ 用の型チェック設定

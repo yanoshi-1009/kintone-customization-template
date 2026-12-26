@@ -1,4 +1,5 @@
 import * as esbuild from "esbuild";
+import { mkdir, writeFile } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import buildLogPlugin from "./plugins/build-log-plugin.ts";
 
@@ -30,7 +31,12 @@ const createBuildOptions = (mode: Mode): esbuild.BuildOptions => ({
 
 // One-shot API: the esbuild service is released automatically, so the process exits.
 const runProductionBuild = async () => {
-  await esbuild.build(createBuildOptions("production"));
+  const { metafile } = await esbuild.build({
+    ...createBuildOptions("production"),
+    metafile: true
+  });
+  await mkdir(".build", { recursive: true });
+  await writeFile(".build/metafile.json", JSON.stringify(metafile));
   console.log("\x1b[32mProduction build completed successfully.\x1b[0m");
 };
 
