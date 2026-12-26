@@ -161,6 +161,33 @@ pnpm test
 - The stub has only `events.on` and `getLoginUser`. Add what a test needs, e.g. `Object.assign(kintone, { showNotification: vi.fn() })`
 - Replace modules in `src/api/` with a factory, e.g. `vi.mock("./api/orders", () => ({ fetchOrders: vi.fn() }))`. `KintoneRestAPIClient` resolves to its Node.js build in tests and cannot be created without a `baseUrl`
 
+### Responding to Vulnerabilities
+
+#### When a vulnerability affects your customization
+
+1. Update the package. For an indirect dependency, run `pnpm audit --fix=update`; if that does not resolve it, force a safe version with `overrides` in `pnpm-workspace.yaml`
+2. Run `pnpm lint`, `pnpm test` and `pnpm build:prod`
+3. Upload the new `dist` files to kintone. Updating the repository alone does not change the code running in kintone
+
+#### When a malicious package version was installed
+
+Installing it can be enough to cause damage, even if it is not bundled into `dist`.
+
+1. Stop running `pnpm` commands in the project, and identify every machine and CI run that installed the version
+2. From a machine that is not affected, pin a safe version and update `pnpm-lock.yaml`
+3. Revoke and reissue the credentials available on the affected machines and CI (kintone passwords, GitHub and npm tokens, etc.)
+4. Delete `node_modules` on the affected machines before reinstalling
+5. Rebuild and replace any `dist` in kintone that was built on them
+
+#### Updating GitHub Actions
+
+`.github/workflows/actions.lock` pins each action to a commit. After changing an action, or when CI fails because of the lockfile, regenerate it and review the diff:
+
+```bash
+gh extension install github/gh-actions-lock # first time only
+gh actions-lock
+```
+
 ### Directory Structure
 
 ```text
@@ -378,6 +405,33 @@ pnpm test
 - `src/test/kintone.ts` が、各テストファイルの前に `kintone` グローバルをスタブに置き換えます。エントリーポイントを import し、`emit("app.record.create.submit", event)` でハンドラーを実行します
 - スタブにあるのは `events.on` と `getLoginUser` だけです。必要なものはテストで追加します（例：`Object.assign(kintone, { showNotification: vi.fn() })`）
 - `src/api/` のモジュールはファクトリー付きで置き換えます（例：`vi.mock("./api/orders", () => ({ fetchOrders: vi.fn() }))`）。テストでは `KintoneRestAPIClient` の Node.js 版が読み込まれ、`baseUrl` なしでは生成できないためです
+
+### 脆弱性への対応
+
+#### カスタマイズに影響する脆弱性が見つかった場合
+
+1. パッケージを更新します。間接の依存は `pnpm audit --fix=update` を実行し、解決しなければ `pnpm-workspace.yaml` の `overrides` で安全なバージョンを強制します
+2. `pnpm lint`、`pnpm test`、`pnpm build:prod` を実行します
+3. 新しい `dist` のファイルを kintone にアップロードします。リポジトリを更新しただけでは、kintone で動くコードは変わりません
+
+#### 悪意あるバージョンのパッケージをインストールした場合
+
+`dist` に含まれていなくても、インストールしただけで被害が出ることがあります。
+
+1. プロジェクトで `pnpm` コマンドの実行を止め、該当バージョンをインストールした PC と CI の実行をすべて特定します
+2. 影響を受けていない PC で安全なバージョンに固定し、`pnpm-lock.yaml` を更新します
+3. 影響を受けた PC と CI で使っていた認証情報（kintone のパスワード、GitHub や npm のトークンなど）を無効にし、再発行します
+4. 影響を受けた PC の `node_modules` を削除してから、インストールし直します
+5. 影響を受けた PC や CI でビルドした `dist` を kintone に適用していた場合は、ビルドし直して差し替えます
+
+#### GitHub Actions の更新
+
+`.github/workflows/actions.lock` で、各 Action をコミット単位で固定しています。Action を変更したときや、この lockfile が原因で CI が失敗したときは、再生成して差分を確認します。
+
+```bash
+gh extension install github/gh-actions-lock # 初回のみ
+gh actions-lock
+```
 
 ### ディレクトリ構成
 
