@@ -30,7 +30,7 @@
     "chart.js": "4.6.3",
     "dayjs": "1.11.23",
     "i18next": "27.2.15",
-    "kintone-ui-component": "1.26.0"
+    "kintone-ui-component": "1.26.1"
   },
   "devDependencies": {
     "@cybozu/eslint-config": "26.3.0",
