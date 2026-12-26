@@ -7,6 +7,7 @@
   "timezone": "Asia/Tokyo",
   "schedule": "before 6am",
   "minimumReleaseAge": "7 days",
+  "minimumReleaseAgePackageManagerSync": true,
   "labels": ["renovate"],
   "assignees": ["yanoshi-1009"],
   "rangeStrategy": "pin",
